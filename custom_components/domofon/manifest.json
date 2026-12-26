@@ -1,0 +1,26 @@
+{
+  "domain": "domofon",
+  "name": "Domofon",
+  "after_dependencies": [
+    "mobile_app"
+  ],
+  "codeowners": ["@pbabilas"],
+  "config_flow": true,
+  "dependencies": [
+    "frontend",
+    "http",
+    "panel_custom",
+    "person",
+    "websocket_api"
+  ],
+  "documentation": "https://github.com/pbabilas/domofon-ha",
+  "integration_type": "device",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/pbabilas/domofon-ha/issues",
+  "loggers": [
+    "custom_components.domofon"
+  ],
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.5.1"
+}

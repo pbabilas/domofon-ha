@@ -1,0 +1,16 @@
+name: Sprawdzenie
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  sprawdz:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: home-assistant/actions/hassfest@master
+      - run: pipx run ruff check --select E,F,W,I,B,UP,ASYNC --line-length 125 custom_components

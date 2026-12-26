@@ -1,0 +1,120 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect the intercom",
+        "description": "In the intercom settings page choose Więcej, Home Assistant, Połącz and copy the key.",
+        "data": {
+          "key": "Key"
+        },
+        "data_description": {
+          "key": "Works once, for 10 minutes."
+        }
+      }
+    },
+    "error": {
+      "invalid_key": "The key is incomplete, used or expired. Create a new one.",
+      "untrusted": "The server certificate differs from the one in the key. Nothing was sent.",
+      "cannot_connect": "The intercom does not respond at the address from the key."
+    },
+    "abort": {
+      "already_configured": "This intercom is already added.",
+      "reauth_successful": "Connection renewed.",
+      "wrong_device": "This key belongs to another intercom."
+    }
+  },
+  "entity": {
+    "event": {
+      "doorbell_top": {
+        "name": "Doorbell upstairs"
+      },
+      "doorbell_bottom": {
+        "name": "Doorbell downstairs"
+      }
+    },
+    "binary_sensor": {
+      "panel_online": {
+        "name": "Panel connection"
+      },
+      "near": {
+        "name": "Someone at the door"
+      },
+      "tamper": {
+        "name": "Housing open"
+      },
+      "night_active": {
+        "name": "Night mode active"
+      }
+    },
+    "sensor": {
+      "call_top": {
+        "name": "Upstairs",
+        "state": {
+          "idle": "idle",
+          "ringing": "ringing",
+          "connecting": "connecting",
+          "talking": "talking"
+        }
+      },
+      "call_bottom": {
+        "name": "Downstairs",
+        "state": {
+          "idle": "idle",
+          "ringing": "ringing",
+          "connecting": "connecting",
+          "talking": "talking"
+        }
+      },
+      "last_event": {
+        "name": "Last event"
+      },
+      "temperature": {
+        "name": "Housing temperature"
+      }
+    },
+    "select": {
+      "night_mode": {
+        "name": "Night mode",
+        "state": {
+          "schedule": "by schedule",
+          "on": "on",
+          "off": "off"
+        }
+      },
+      "canopy_mode": {
+        "name": "Canopy light",
+        "state": {
+          "auto": "after dark",
+          "on": "on",
+          "off": "off"
+        }
+      },
+      "echo_mode": {
+        "name": "Talk mode",
+        "state": {
+          "device": "both at once",
+          "half_duplex": "taking turns"
+        }
+      }
+    },
+    "number": {
+      "volume_day": {
+        "name": "Day volume"
+      },
+      "volume_night": {
+        "name": "Night volume"
+      },
+      "mic_gain": {
+        "name": "Microphone gain"
+      },
+      "canopy_brightness": {
+        "name": "Canopy brightness"
+      }
+    },
+    "switch": {
+      "presence_light": {
+        "name": "Light up when someone approaches"
+      }
+    }
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Połącz domofon",
+        "description": "Na stronie ustawień domofonu wybierz Więcej, Home Assistant, Połącz i skopiuj klucz.",
+        "data": {
+          "key": "Klucz"
+        },
+        "data_description": {
+          "key": "Działa raz, przez 10 minut."
+        }
+      }
+    },
+    "error": {
+      "invalid_key": "Klucz jest niepełny, zużyty albo minął jego czas. Utwórz nowy.",
+      "untrusted": "Serwer ma inny certyfikat niż ten z klucza. Nic nie wysłano.",
+      "cannot_connect": "Domofon nie odpowiada pod adresem z klucza."
+    },
+    "abort": {
+      "already_configured": "Ten domofon jest już dodany.",
+      "reauth_successful": "Połączenie odnowione.",
+      "wrong_device": "To klucz innego domofonu."
+    }
+  },
+  "entity": {
+    "event": {
+      "doorbell_top": {
+        "name": "Dzwonek piętro"
+      },
+      "doorbell_bottom": {
+        "name": "Dzwonek parter"
+      }
+    },
+    "binary_sensor": {
+      "panel_online": {
+        "name": "Połączenie domofonu"
+      },
+      "near": {
+        "name": "Ktoś przy domofonie"
+      },
+      "tamper": {
+        "name": "Obudowa otwarta"
+      },
+      "night_active": {
+        "name": "Tryb nocny działa"
+      }
+    },
+    "sensor": {
+      "call_top": {
+        "name": "Piętro",
+        "state": {
+          "idle": "spokój",
+          "ringing": "dzwoni",
+          "connecting": "łączy się",
+          "talking": "rozmowa"
+        }
+      },
+      "call_bottom": {
+        "name": "Parter",
+        "state": {
+          "idle": "spokój",
+          "ringing": "dzwoni",
+          "connecting": "łączy się",
+          "talking": "rozmowa"
+        }
+      },
+      "last_event": {
+        "name": "Ostatnie zdarzenie"
+      },
+      "temperature": {
+        "name": "Temperatura w obudowie"
+      }
+    },
+    "select": {
+      "night_mode": {
+        "name": "Tryb nocny",
+        "state": {
+          "schedule": "według godzin",
+          "on": "włączony",
+          "off": "wyłączony"
+        }
+      },
+      "canopy_mode": {
+        "name": "Światło w daszku",
+        "state": {
+          "auto": "po zmroku",
+          "on": "włączone",
+          "off": "wyłączone"
+        }
+      },
+      "echo_mode": {
+        "name": "Sposób rozmowy",
+        "state": {
+          "device": "naraz",
+          "half_duplex": "na zmianę"
+        }
+      }
+    },
+    "number": {
+      "volume_day": {
+        "name": "Głośność w dzień"
+      },
+      "volume_night": {
+        "name": "Głośność w nocy"
+      },
+      "mic_gain": {
+        "name": "Czułość mikrofonu"
+      },
+      "canopy_brightness": {
+        "name": "Jasność daszka"
+      }
+    },
+    "switch": {
+      "presence_light": {
+        "name": "Podświetlaj, gdy ktoś podejdzie"
+      }
+    }
+  }
+}
