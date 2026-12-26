@@ -485,6 +485,9 @@
 
   const FRAME = '<div class="box"><div class="p"><div class="top"><header id="head"></header><div id="alarms"></div></div><div id="cam" hidden><video autoplay muted playsinline aria-label="Obraz z kamery przy furtce"></video><p></p><div id="camui"></div></div><div id="scene"></div><div class="side"><div id="foot"></div><div id="call"></div></div></div></div><div id="toast"></div>';
 
+  // Układ szeroki jest narysowany dla 1067 x 640. Na większym ekranie rośnie w całości, żeby przyciski dało się trafić z kilku kroków.
+  const DESIGN = [1067, 640], SCALE_MAX = 1.6;
+
   class View extends HTMLElement {
     connectedCallback() {
       if (!this.shadowRoot) {
@@ -500,9 +503,15 @@
         });
       }
       views.add(this);
+      this.sizer ||= new ResizeObserver(() => this.fit());
+      this.sizer.observe(this);
       this.draw();
     }
-    disconnectedCallback() { views.delete(this); this.video.srcObject = null; syncCamera(); }
+    fit() {
+      const scale = Math.min(this.clientWidth / DESIGN[0], this.clientHeight / DESIGN[1], SCALE_MAX);
+      this.shadowRoot.querySelector('.box').style.zoom = scale > 1 ? scale.toFixed(3) : '';
+    }
+    disconnectedCallback() { this.sizer.disconnect(); views.delete(this); this.video.srcObject = null; syncCamera(); }
     draw() {
       const next = parts(this instanceof Panel), focused = this.shadowRoot.activeElement?.dataset.do;
       for (const [id, html] of Object.entries(next.html)) {
