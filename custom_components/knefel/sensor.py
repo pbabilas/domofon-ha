@@ -15,25 +15,25 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .const import FLOORS
-from .entity import DomofonEntity
-from .hub import DomofonConfigEntry, DomofonHub
+from .entity import KnefelEntity
+from .hub import KnefelConfigEntry, KnefelHub
 
 
 async def async_setup_entry(
-    hass: HomeAssistant, entry: DomofonConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
+    hass: HomeAssistant, entry: KnefelConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
 ) -> None:
     """Dodaj czujniki."""
     hub = entry.runtime_data
     async_add_entities([*(CallSensor(hub, floor) for floor in FLOORS), LastEventSensor(hub), TemperatureSensor(hub)])
 
 
-class CallSensor(DomofonEntity, SensorEntity):
+class CallSensor(KnefelEntity, SensorEntity):
     """Co się dzieje po naciśnięciu przycisku danego piętra."""
 
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_options = ["idle", "ringing", "connecting", "talking"]
 
-    def __init__(self, hub: DomofonHub, floor: str) -> None:
+    def __init__(self, hub: KnefelHub, floor: str) -> None:
         """Zapamiętaj piętro."""
         super().__init__(hub, f"call_{floor}")
         self._floor = floor
@@ -44,10 +44,10 @@ class CallSensor(DomofonEntity, SensorEntity):
         return self.hub.state.get("calls", {}).get(self._floor)
 
 
-class LastEventSensor(DomofonEntity, SensorEntity):
+class LastEventSensor(KnefelEntity, SensorEntity):
     """Ostatni wpis o gościu albo otwarciu."""
 
-    def __init__(self, hub: DomofonHub) -> None:
+    def __init__(self, hub: KnefelHub) -> None:
         """Nadaj klucz."""
         super().__init__(hub, "last_event")
 
@@ -64,7 +64,7 @@ class LastEventSensor(DomofonEntity, SensorEntity):
         return {"at": datetime.fromtimestamp(event["at"] / 1000, UTC).isoformat()} if event else {}
 
 
-class TemperatureSensor(DomofonEntity, SensorEntity):
+class TemperatureSensor(KnefelEntity, SensorEntity):
     """Temperatura w obudowie."""
 
     _attr_device_class = SensorDeviceClass.TEMPERATURE
@@ -72,7 +72,7 @@ class TemperatureSensor(DomofonEntity, SensorEntity):
     _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
     _attr_entity_category = EntityCategory.DIAGNOSTIC
 
-    def __init__(self, hub: DomofonHub) -> None:
+    def __init__(self, hub: KnefelHub) -> None:
         """Nadaj klucz."""
         super().__init__(hub, "temperature")
 

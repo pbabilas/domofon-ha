@@ -8,23 +8,23 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity import Entity
 
 from .const import DOMAIN
-from .hub import DomofonHub
+from .hub import KnefelHub
 
 
-class DomofonEntity(Entity):
+class KnefelEntity(Entity):
     """Encja, która odświeża się, gdy domofon przyśle stan."""
 
     _attr_has_entity_name = True
     _attr_should_poll = False
 
-    def __init__(self, hub: DomofonHub, key: str) -> None:
-        """Przypisz encję do jednego urządzenia Domofon."""
+    def __init__(self, hub: KnefelHub, key: str) -> None:
+        """Przypisz encję do jednego urządzenia Knefel."""
         self.hub = hub
         self._attr_translation_key = key
         self._attr_unique_id = f"{hub.entry.unique_id}_{key}"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, str(hub.entry.unique_id))},
-            name="Domofon",
+            name="Knefel",
             manufacturer="b-code electronics",
             configuration_url=hub.entry.data[CONF_URL],
         )

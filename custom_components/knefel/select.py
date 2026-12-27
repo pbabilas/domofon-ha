@@ -7,8 +7,8 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .entity import DomofonEntity
-from .hub import DomofonConfigEntry, DomofonHub
+from .entity import KnefelEntity
+from .hub import KnefelConfigEntry, KnefelHub
 
 # klucz: (grupa zgody, wartości)
 SELECTS = {
@@ -19,18 +19,18 @@ SELECTS = {
 
 
 async def async_setup_entry(
-    hass: HomeAssistant, entry: DomofonConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
+    hass: HomeAssistant, entry: KnefelConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
 ) -> None:
     """Dodaj wybory."""
-    async_add_entities(DomofonSelect(entry.runtime_data, key, *spec) for key, spec in SELECTS.items())
+    async_add_entities(KnefelSelect(entry.runtime_data, key, *spec) for key, spec in SELECTS.items())
 
 
-class DomofonSelect(DomofonEntity, SelectEntity):
+class KnefelSelect(KnefelEntity, SelectEntity):
     """Jedno ustawienie z listy."""
 
     _attr_entity_category = EntityCategory.CONFIG
 
-    def __init__(self, hub: DomofonHub, key: str, group: str, options: list[str]) -> None:
+    def __init__(self, hub: KnefelHub, key: str, group: str, options: list[str]) -> None:
         """Zapamiętaj klucz i zgodę."""
         super().__init__(hub, key)
         self._key, self._group = key, group

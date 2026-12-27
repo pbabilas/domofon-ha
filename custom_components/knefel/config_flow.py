@@ -22,7 +22,7 @@ from .const import CONF_CA, CONF_KEY, DOMAIN
 _SCHEMA = vol.Schema({vol.Required(CONF_KEY): str})
 
 
-class DomofonConfigFlow(ConfigFlow, domain=DOMAIN):
+class KnefelConfigFlow(ConfigFlow, domain=DOMAIN):
     """Jeden krok: klucz ze strony ustawień domofonu."""
 
     VERSION = 1
@@ -48,9 +48,9 @@ class DomofonConfigFlow(ConfigFlow, domain=DOMAIN):
                     self._abort_if_unique_id_mismatch(reason="wrong_device")
                     return self.async_update_reload_and_abort(self._get_reauth_entry(), data=data)
                 self._abort_if_unique_id_configured()
-                return self.async_create_entry(title="Domofon", data=data)
+                return self.async_create_entry(title="Knefel", data=data)
         return self.async_show_form(step_id="user", data_schema=_SCHEMA, errors=errors)
 
     async def async_step_reauth(self, entry_data: Mapping[str, Any]) -> ConfigFlowResult:
-        """Domofon cofnął dostęp: poproś o nowy klucz."""
+        """Knefel cofnął dostęp: poproś o nowy klucz."""
         return await self.async_step_user()

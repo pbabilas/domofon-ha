@@ -25,24 +25,24 @@ _LOGGER = logging.getLogger(__name__)
 _TIMEOUT = aiohttp.ClientTimeout(total=10)
 
 
-class DomofonError(Exception):
+class KnefelError(Exception):
     """Podstawa błędów. Tekst można pokazać użytkownikowi."""
 
 
-class InvalidKeyError(DomofonError):
+class InvalidKeyError(KnefelError):
     """Klucz jest uszkodzony albo zużyty."""
 
 
-class CannotConnectError(DomofonError):
+class CannotConnectError(KnefelError):
     """Serwer nie odpowiada."""
 
 
-class UntrustedServerError(DomofonError):
+class UntrustedServerError(KnefelError):
     """Certyfikat serwera jest inny niż w kluczu."""
 
 
-class UnauthorizedError(DomofonError):
-    """Domofon cofnął dostęp."""
+class UnauthorizedError(KnefelError):
+    """Knefel cofnął dostęp."""
 
 
 @dataclass(frozen=True)
@@ -113,7 +113,7 @@ async def async_pair(session: aiohttp.ClientSession, key: ConnectionKey, name: s
 type Handler = Callable[[dict[str, Any]], Awaitable[None] | None]
 
 
-class DomofonClient:
+class KnefelClient:
     """Trzyma jedno połączenie i wraca po zerwaniu."""
 
     def __init__(
@@ -194,7 +194,7 @@ class DomofonClient:
             if future and not future.done():
                 future.set_result(data)
             elif typ == "error":
-                _LOGGER.warning("Domofon zgłosił błąd: %s", data.get("code"))
+                _LOGGER.warning("Knefel zgłosił błąd: %s", data.get("code"))
             return
         if handler := self._handlers.get(typ):
             try:
@@ -229,4 +229,4 @@ class DomofonClient:
         finally:
             self._waiting.pop(ident, None)
         if not result.get("ok"):
-            raise DomofonError(result.get("error") or result.get("message") or "domofon odrzucił zmianę")
+            raise KnefelError(result.get("error") or result.get("message") or "domofon odrzucił zmianę")

@@ -1,8 +1,8 @@
-// Domofon w Home Assistant: dzwonek i rozmowa na każdym otwartym ekranie HA oraz karta w menu.
+// Knefel w Home Assistant: dzwonek i rozmowa na każdym otwartym ekranie HA oraz karta w menu.
 // Ten sam plik ładuje się wszędzie, więc na ekranie działa tylko jedno połączenie.
 (() => {
-  if (window.domofonHA) return;
-  window.domofonHA = true;
+  if (window.knefelHA) return;
+  window.knefelHA = true;
 
   const WATCH_MS = 180000;
   const SURE_MS = 400; // szybkie podwójne stuknięcie to nie potwierdzenie
@@ -46,7 +46,7 @@
     reported = ring.call_id;
     // Na ekranie na ścianie melodię gra aplikacja HA. Wtedy karta milczy, żeby nie dzwoniły dwa dźwięki.
     const play = () => { S.ringer = ring.call_id; draw(); };
-    S.conn.sendMessagePromise({ type: 'domofon/shown' }).then((r) => { if (!r?.app_rings) play(); }, play);
+    S.conn.sendMessagePromise({ type: 'knefel/shown' }).then((r) => { if (!r?.app_rings) play(); }, play);
   }
 
   const draw = () => { tone(); syncOverlay(); syncCamera(); views.forEach((v) => v.draw()); reportShown(); };
@@ -61,7 +61,7 @@
 
   async function send(message, data) {
     try {
-      return (await S.conn.sendMessagePromise({ type: 'domofon/send', client: S.client, message, data })).ref;
+      return (await S.conn.sendMessagePromise({ type: 'knefel/send', client: S.client, message, data })).ref;
     } catch (e) {
       toast(e.message || 'Brak połączenia z domofonem');
       return '';
@@ -106,7 +106,7 @@
       if (S.accepted !== d.call_id) return;
       if (!S.call || S.call.id !== d.call_id) S.call = { id: d.call_id, label: '', since: 0 };
       answer(d).catch((e) => {
-        console.error('domofon', e);
+        console.error('knefel', e);
         send('call.state', { call_id: d.call_id, state: 'failed', reason: 'offer' });
         toast('Nie udało się włączyć dźwięku');
       });
@@ -224,7 +224,7 @@
     await gathered(pc);
     if (cam !== S.cam) return;
     try {
-      const { ref } = await S.conn.sendMessagePromise({ type: 'domofon/send', client: S.client, message: 'camera.offer', data: { sdp: pc.localDescription.sdp } });
+      const { ref } = await S.conn.sendMessagePromise({ type: 'knefel/send', client: S.client, message: 'camera.offer', data: { sdp: pc.localDescription.sdp } });
       cam.ref = ref;
     } catch {
       cameraFailed(cam);
@@ -310,7 +310,7 @@
       draw();
     },
     // Melodia cichnie, ale dzwonek trwa, więc można dalej patrzeć i odebrać.
-    silence(id) { S.hidden.add(id); S.conn.sendMessagePromise({ type: 'domofon/silence' }).catch(() => {}); draw(); },
+    silence(id) { S.hidden.add(id); S.conn.sendMessagePromise({ type: 'knefel/silence' }).catch(() => {}); draw(); },
     full() { S.full = !S.full; draw(); },
     reject(id) { S.rings.delete(id); draw(); send('call.reject', { call_id: id }); },
     async hangup() {
@@ -464,13 +464,13 @@
     const ring = current(), idle = !S.call && !ring;
     const alone = S.call || ring ? '' : S.haDown ? nothing('Brak połączenia z Home Assistant', 'Łączę się dalej sam.')
       : S.assigned === false ? nothing('Nie masz przypisanego piętra', 'Dodaj swoją osobę w ustawieniach domofonu, w zakładce Dzwonienie.')
-        : S.online && S.me ? '' : S.offAt ? nothing('Domofon nie działa od ' + hour(S.offAt), 'Dzwonek nie zadzwoni na telefonach. Furtkę otworzysz kluczem, a bramę pilotem. Łączę się dalej sam.')
+        : S.online && S.me ? '' : S.offAt ? nothing('Knefel nie działa od ' + hour(S.offAt), 'Dzwonek nie zadzwoni na telefonach. Furtkę otworzysz kluczem, a bramę pilotem. Łączę się dalej sam.')
           : nothing('Łączę się z domofonem', 'Jeśli to trwa dłużej, serwer domofonu nie działa.');
     const camera = !alone && S.online && S.me?.camera;
     return {
       alone: !!alone, camera,
       html: {
-        head: (panel ? '<button class="sq" data-do="menu" aria-label="Menu Home Assistant">' + icon('menu') + '</button>' : '') + '<h2>Domofon</h2>'
+        head: (panel ? '<button class="sq" data-do="menu" aria-label="Menu Home Assistant">' + icon('menu') + '</button>' : '') + '<h2>Knefel</h2>'
           + (!panel && S.open && idle ? '<button class="sq" data-do="close" aria-label="Zamknij domofon">' + icon('x') + '</button>' : ''),
         alarms: alone ? '' : [...S.alarms.values()].map((a) => '<div class="alarm" role="alert">' + esc(a.text) + (a.since ? ', od ' + when(a.since).replace('dziś ', '') : '') + '</div>').join(''),
         camui: !camera ? '' : idle && !S.watching ? '<button class="show" data-do="watch">' + sign('cam') + 'Pokaż kamerę</button>'
@@ -558,23 +558,23 @@
       Object.assign(this.style, { position: 'fixed', inset: '0', zIndex: '2147483000', overflow: 'auto', background: BACKGROUND });
       this.setAttribute('role', 'dialog');
       this.setAttribute('aria-modal', 'true');
-      this.setAttribute('aria-label', 'Domofon');
+      this.setAttribute('aria-label', 'Knefel');
     }
   }
-  customElements.define('domofon-panel', Panel);
-  customElements.define('domofon-overlay', Overlay);
+  customElements.define('knefel-panel', Panel);
+  customElements.define('knefel-overlay', Overlay);
 
   let overlay;
   function syncOverlay() {
     const panel = [...views].some((v) => v instanceof Panel);
     const needed = !panel && (S.call || current() || S.open);
-    if (needed && !overlay) document.body.append((overlay = document.createElement('domofon-overlay')));
+    if (needed && !overlay) document.body.append((overlay = document.createElement('knefel-overlay')));
     if (!needed && overlay) { const old = overlay; overlay = null; old.remove(); }
   }
 
-  // Kafel na pulpicie otwiera domofon adresem #domofon, od razu z obrazem. Cofnięcie albo krzyżyk wraca do pulpitu.
+  // Kafel na pulpicie otwiera domofon adresem #knefel, od razu z obrazem. Cofnięcie albo krzyżyk wraca do pulpitu.
   function followHash() {
-    const open = location.hash === '#domofon';
+    const open = location.hash === '#knefel';
     if (open === S.open) return;
     S.open = open;
     DO.watch(open);
@@ -592,7 +592,7 @@
     // Biblioteka HA sama ponawia subskrypcję po zerwaniu. Numer ekranu zostaje ten sam.
     for (;;) {
       try {
-        await S.conn.subscribeMessage(receive, { type: 'domofon/connect', client: S.client });
+        await S.conn.subscribeMessage(receive, { type: 'knefel/connect', client: S.client });
         break;
       } catch (e) {
         await new Promise((r) => setTimeout(r, e.code === 'unknown_command' ? 60000 : 10000));

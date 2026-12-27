@@ -9,23 +9,23 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .entity import DomofonEntity
-from .hub import DomofonConfigEntry, DomofonHub
+from .entity import KnefelEntity
+from .hub import KnefelConfigEntry, KnefelHub
 
 
 async def async_setup_entry(
-    hass: HomeAssistant, entry: DomofonConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
+    hass: HomeAssistant, entry: KnefelConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
 ) -> None:
     """Dodaj przełącznik."""
     async_add_entities([PresenceLightSwitch(entry.runtime_data)])
 
 
-class PresenceLightSwitch(DomofonEntity, SwitchEntity):
+class PresenceLightSwitch(KnefelEntity, SwitchEntity):
     """Światło zapalane czujnikiem zbliżenia."""
 
     _attr_entity_category = EntityCategory.CONFIG
 
-    def __init__(self, hub: DomofonHub) -> None:
+    def __init__(self, hub: KnefelHub) -> None:
         """Nadaj klucz."""
         super().__init__(hub, "presence_light")
 

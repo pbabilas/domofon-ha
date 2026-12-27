@@ -14,24 +14,24 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .const import FLOORS
-from .entity import DomofonEntity
-from .hub import DomofonConfigEntry, DomofonHub
+from .entity import KnefelEntity
+from .hub import KnefelConfigEntry, KnefelHub
 
 
 async def async_setup_entry(
-    hass: HomeAssistant, entry: DomofonConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
+    hass: HomeAssistant, entry: KnefelConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
 ) -> None:
     """Dodaj po jednym dzwonku na piętro."""
-    async_add_entities(DomofonDoorbell(entry.runtime_data, floor) for floor in FLOORS)
+    async_add_entities(KnefelDoorbell(entry.runtime_data, floor) for floor in FLOORS)
 
 
-class DomofonDoorbell(DomofonEntity, EventEntity):
+class KnefelDoorbell(KnefelEntity, EventEntity):
     """Naciśnięcie przycisku."""
 
     _attr_device_class = EventDeviceClass.DOORBELL
     _attr_event_types = [DoorbellEventType.RING]
 
-    def __init__(self, hub: DomofonHub, floor: str) -> None:
+    def __init__(self, hub: KnefelHub, floor: str) -> None:
         """Zapamiętaj piętro."""
         super().__init__(hub, f"doorbell_{floor}")
         self._floor = floor

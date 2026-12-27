@@ -7,8 +7,8 @@ from homeassistant.const import PERCENTAGE, EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .entity import DomofonEntity
-from .hub import DomofonConfigEntry, DomofonHub
+from .entity import KnefelEntity
+from .hub import KnefelConfigEntry, KnefelHub
 
 # klucz: grupa zgody
 NUMBERS = {
@@ -20,13 +20,13 @@ NUMBERS = {
 
 
 async def async_setup_entry(
-    hass: HomeAssistant, entry: DomofonConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
+    hass: HomeAssistant, entry: KnefelConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
 ) -> None:
     """Dodaj suwaki."""
-    async_add_entities(DomofonNumber(entry.runtime_data, key, group) for key, group in NUMBERS.items())
+    async_add_entities(KnefelNumber(entry.runtime_data, key, group) for key, group in NUMBERS.items())
 
 
-class DomofonNumber(DomofonEntity, NumberEntity):
+class KnefelNumber(KnefelEntity, NumberEntity):
     """Jeden suwak 0-100%."""
 
     _attr_entity_category = EntityCategory.CONFIG
@@ -36,7 +36,7 @@ class DomofonNumber(DomofonEntity, NumberEntity):
     _attr_native_step = 5
     _attr_mode = NumberMode.SLIDER
 
-    def __init__(self, hub: DomofonHub, key: str, group: str) -> None:
+    def __init__(self, hub: KnefelHub, key: str, group: str) -> None:
         """Zapamiętaj klucz i zgodę."""
         super().__init__(hub, key)
         self._key, self._group = key, group

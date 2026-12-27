@@ -1,4 +1,4 @@
-# Domofon dla Home Assistant
+# Knefel dla Home Assistant
 
 Integracja łączy Home Assistant z serwerem domofonu b-code electronics. Działa lokalnie, bez chmury i bez MQTT.
 
@@ -10,7 +10,7 @@ Integracja łączy Home Assistant z serwerem domofonu b-code electronics. Dział
 - **Rozmowa z obrazem** na karcie w Home Assistant: odbierz, odrzuć, wycisz, rozłącz. Dźwięk idzie wprost w domowej sieci.
 - **Otwieranie furtki i bramy** z karty, jeśli zezwolisz na to w ustawieniach domofonu. Poza rozmową wymaga dwóch stuknięć.
 - **Ekran na ścianie:** wybrany tablet z Androidem sam się włącza i pokazuje kartę.
-- **Kafel na pulpicie:** przycisk z akcją `navigate` i ścieżką `#domofon` otwiera kartę z kamerą.
+- **Kafel na pulpicie:** przycisk z akcją `navigate` i ścieżką `#knefel` otwiera kartę z kamerą.
 - **Encje:** dzwonki, stan rozmowy, otwarta obudowa, tryb nocny, światło, głośność.
 
 ## Instalacja
@@ -18,7 +18,7 @@ Integracja łączy Home Assistant z serwerem domofonu b-code electronics. Dział
 1. Marketplace, menu, własne repozytorium: wklej adres tego repozytorium i wybierz „Integracja”.
 2. Zainstaluj i uruchom Home Assistant ponownie.
 3. W ustawieniach domofonu: Więcej, Home Assistant, Połącz. Skopiuj klucz. Działa raz i przez 10 minut.
-4. Ustawienia, Urządzenia i usługi, Dodaj integrację, Domofon. Wklej klucz.
+4. Ustawienia, Urządzenia i usługi, Dodaj integrację, Knefel. Wklej klucz.
 
 Wymaga Home Assistant 2026.12. Mikrofon działa tylko, gdy Home Assistant jest otwarty przez https.
 

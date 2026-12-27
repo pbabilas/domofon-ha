@@ -22,6 +22,7 @@ from .const import (
     WAKE_CHECK_S,
     WAKE_OPEN_MAX,
     WAKE_REPEAT_S,
+    WALL_BACK_S,
     WALL_CHANNEL,
 )
 
@@ -48,8 +49,8 @@ def _plain(text: Any) -> str:
     """Zwykły tekst z domofonu. Aplikacja HA niektóre treści powiadomień wykonuje jako polecenia, więc te odpadają."""
     text = " ".join(str(text).split())[:80]
     if text.lower().startswith(("command_", "clear_", "remove_", "request_", "delete_", "update_")) or text.upper() == "TTS":
-        return "Domofon"
-    return text or "Domofon"
+        return "Knefel"
+    return text or "Knefel"
 
 
 def ring_payload(message: dict[str, Any]) -> dict[str, Any]:
@@ -60,8 +61,8 @@ def ring_payload(message: dict[str, Any]) -> dict[str, Any]:
         "message": _plain(message["text"]),
         "data": {
             "tag": _tag(message["call_id"]),
-            "group": "domofon",
-            "channel": "Domofon w nocy" if quiet else "Domofon",
+            "group": "knefel",
+            "channel": "Knefel w nocy" if quiet else "Knefel",
             "importance": "low" if quiet else "high",
             "priority": "high",
             "ttl": 0,
@@ -96,7 +97,7 @@ def wall_payload(message: dict[str, Any]) -> dict[str, Any]:
 
 
 def _tag(call_id: str) -> str:
-    return f"domofon-{call_id}"
+    return f"knefel-{call_id}"
 
 
 class Notifier:
@@ -114,6 +115,7 @@ class Notifier:
         self._has_screen = has_screen
         self._is_talking = is_talking
         self._walls: dict[str, asyncio.Task[None]] = {}  # konto: podtrzymanie ekranu na ścianie
+        self._away: dict[str, list[str]] = {}  # konto: ekrany na ścianie zabrane z pulpitu na stronę domofonu
         self._shown: set[str] = set()  # konta, których karta pokazała bieżący dzwonek
         self._silenced: set[tuple[str, str]] = set()  # ktoś uciszył melodię, ale ogląda dalej
         self._on_failed = on_failed
@@ -130,7 +132,7 @@ class Notifier:
                 ([phone["id"] for phone in p["phones"]] for p in list_people(self._hass) if p["user"] == key[1]), []
             )
             wall = [target for target in message.get("wall", []) if target in targets]
-            task = self._hass.async_create_background_task(self._ring(key, targets, wall, message), "domofon dzwoni")
+            task = self._hass.async_create_background_task(self._ring(key, targets, wall, message), "knefel dzwoni")
             self._ringing[key] = (task, targets, [] if message.get("quiet") else wall)
             if wall:
                 self._wake(key, wall)
@@ -146,6 +148,8 @@ class Notifier:
         for task in self._walls.values():
             task.cancel()
         self._walls.clear()
+        for user in list(self._away):
+            self._hass.async_create_task(self._go_back(user))
 
     def shown(self, user: str) -> None:
         """Karta zgłosiła, że dzwonek jest widoczny na ekranie."""
@@ -171,14 +175,14 @@ class Notifier:
         self._shown.discard(user)
         if old := self._walls.pop(user, None):
             old.cancel()
-        self._walls[user] = self._hass.async_create_background_task(self._keep_awake(key, wall), "domofon ekran na ścianie")
+        self._walls[user] = self._hass.async_create_background_task(self._keep_awake(key, wall), "knefel ekran na ścianie")
 
     async def _keep_awake(self, key: tuple[str, str], wall: list[str]) -> None:
         """Włącz ekran i nie daj mu zgasnąć, dopóki ktoś dzwoni albo rozmawia.
 
-        Uśpiony tablet nie ma połączenia z HA, więc aplikacja otwiera się od razu z włączeniem ekranu. Gdy HA jest
-        już na ekranie, karta wyskakuje sama i okno otwiera się tylko wtedy, gdy się nie zgłosi. Bez ścieżki
-        otwiera się pulpit tego konta: dzwonek go zasłania, a po rozmowie pulpit zostaje na ekranie.
+        Uśpiony tablet nie ma połączenia z HA, więc aplikacja otwiera się od razu z włączeniem ekranu. Otwiera samą
+        stronę domofonu, bo cały pulpit wczytuje się na tablecie kilka sekund. Na pulpit wraca po wszystkim. Gdy HA
+        jest już na ekranie, karta wyskakuje sama i strona otwiera się tylko wtedy, gdy się nie zgłosi.
         """
         opened = 0
         while key in self._ringing or self._is_talking(key[1]):
@@ -189,11 +193,20 @@ class Notifier:
                 opening = opened < WAKE_OPEN_MAX and key in self._ringing and key[1] not in self._shown
             if opening:
                 opened += 1
-                await self._command(wall, "command_webview")
+                self._away[key[1]] = wall
+                await self._command(wall, "command_webview", PANEL_PATH)
             await asyncio.sleep(WAKE_REPEAT_S - WAKE_CHECK_S)
+        await self._go_back(key[1])
 
-    async def _command(self, targets: list[str], command: str) -> None:
-        payload = {"message": command, "data": {"ttl": 0, "priority": "high"}}
+    async def _go_back(self, user: str) -> None:
+        """Wróć na pulpit konta. Polecenie bez ścieżki otwiera jego domyślny widok."""
+        if user in self._away:
+            await asyncio.sleep(WALL_BACK_S)
+            if wall := self._away.pop(user, None):
+                await self._command(wall, "command_webview")
+
+    async def _command(self, targets: list[str], command: str, path: str = "") -> None:
+        payload = {"message": command, "data": {"ttl": 0, "priority": "high", **({"command": path} if path else {})}}
         await asyncio.gather(*(self._send(target, payload) for target in targets))
 
     async def _ring(self, key: tuple[str, str], targets: list[str], wall: list[str], message: dict[str, Any]) -> None:

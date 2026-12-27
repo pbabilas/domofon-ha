@@ -15,7 +15,7 @@
     "error": {
       "invalid_key": "Klucz jest niepełny, zużyty albo minął jego czas. Utwórz nowy.",
       "untrusted": "Serwer ma inny certyfikat niż ten z klucza. Nic nie wysłano.",
-      "cannot_connect": "Domofon nie odpowiada pod adresem z klucza."
+      "cannot_connect": "Knefel nie odpowiada pod adresem z klucza."
     },
     "abort": {
       "already_configured": "Ten domofon jest już dodany.",

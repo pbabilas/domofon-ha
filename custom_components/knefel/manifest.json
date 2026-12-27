@@ -1,6 +1,6 @@
 {
-  "domain": "domofon",
-  "name": "Domofon",
+  "domain": "knefel",
+  "name": "Knefel",
   "after_dependencies": [
     "mobile_app"
   ],
@@ -13,14 +13,14 @@
     "person",
     "websocket_api"
   ],
-  "documentation": "https://github.com/pbabilas/domofon-ha",
+  "documentation": "https://github.com/pbabilas/knefel-ha",
   "integration_type": "device",
   "iot_class": "local_push",
-  "issue_tracker": "https://github.com/pbabilas/domofon-ha/issues",
+  "issue_tracker": "https://github.com/pbabilas/knefel-ha/issues",
   "loggers": [
-    "custom_components.domofon"
+    "custom_components.knefel"
   ],
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.5.2"
+  "version": "0.6.0"
 }

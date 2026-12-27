@@ -20,8 +20,8 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 
 from .client import (
     CannotConnectError,
-    DomofonClient,
-    DomofonError,
+    KnefelClient,
+    KnefelError,
     UnauthorizedError,
     ssl_context,
 )
@@ -31,13 +31,13 @@ from .relay import PersonRelay, Sink
 
 _LOGGER = logging.getLogger(__name__)
 
-type DomofonConfigEntry = ConfigEntry[DomofonHub]
+type KnefelConfigEntry = ConfigEntry[KnefelHub]
 
 
-class DomofonHub:
+class KnefelHub:
     """Łączy klienta z encjami, powiadomieniami i kartą."""
 
-    def __init__(self, hass: HomeAssistant, entry: DomofonConfigEntry) -> None:
+    def __init__(self, hass: HomeAssistant, entry: KnefelConfigEntry) -> None:
         """Przygotuj stan bez połączenia."""
         self.hass = hass
         self.entry = entry
@@ -46,7 +46,7 @@ class DomofonHub:
         self.signal_update = f"{DOMAIN}_{entry.entry_id}_update"
         self.signal_ring = f"{DOMAIN}_{entry.entry_id}_ring"
         self.notifier = Notifier(hass, self._async_notify_failed, self._is_talking, self._has_screen)
-        self._client: DomofonClient | None = None
+        self._client: KnefelClient | None = None
         self._context: ssl.SSLContext | None = None
         self._screens: dict[str, dict[str, Sink]] = {}  # konto: otwarte ekrany
         self._relays: dict[str, PersonRelay] = {}
@@ -55,7 +55,7 @@ class DomofonHub:
         """Zacznij łączyć się w tle. HA startuje także wtedy, gdy domofon nie działa."""
         data = self.entry.data
         self._context = await self.hass.async_add_executor_job(ssl_context, data[CONF_CA])
-        self._client = DomofonClient(
+        self._client = KnefelClient(
             async_get_clientsession(self.hass),
             data[CONF_URL],
             data[CONF_TOKEN],
@@ -64,7 +64,7 @@ class DomofonHub:
             {"ha.state": self._on_state, "ha.ring": self._on_ring, "ha.notify": self.notifier.handle},
             self._on_connection,
         )
-        self.entry.async_create_background_task(self.hass, self._async_run(), "domofon połączenie")
+        self.entry.async_create_background_task(self.hass, self._async_run(), "knefel połączenie")
         bus = self.hass.bus
         for event in (EVENT_SERVICE_REGISTERED, EVENT_SERVICE_REMOVED):
             self.entry.async_on_unload(bus.async_listen(event, self._async_services_changed))
@@ -81,7 +81,7 @@ class DomofonHub:
         try:
             await self._client.run()
         except UnauthorizedError:
-            _LOGGER.warning("Domofon cofnął dostęp, potrzebny jest nowy klucz")
+            _LOGGER.warning("Knefel cofnął dostęp, potrzebny jest nowy klucz")
             self.entry.async_start_reauth(self.hass)
 
     @callback
@@ -200,13 +200,13 @@ class DomofonHub:
         try:
             await self._client.send(typ, data)
         except CannotConnectError:
-            _LOGGER.debug("Domofon rozłączony, pominięte: %s", typ)
+            _LOGGER.debug("Knefel rozłączony, pominięte: %s", typ)
 
     async def async_set(self, key: str, **value: Any) -> None:
         """Zmień ustawienie domofonu. Stan w HA zmieni się dopiero po jego potwierdzeniu."""
         if self._client is None:
-            raise HomeAssistantError("Domofon nie jest połączony")
+            raise HomeAssistantError("Knefel nie jest połączony")
         try:
             await self._client.set(key, **value)
-        except DomofonError as err:
-            raise HomeAssistantError(f"Domofon: {err}") from err
+        except KnefelError as err:
+            raise HomeAssistantError(f"Knefel: {err}") from err
