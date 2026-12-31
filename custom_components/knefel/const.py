@@ -11,7 +11,7 @@ FLOORS: Final = ("top", "bottom")
 SERVICE_PREFIX: Final = "mobile_app_"
 # Aplikacja HA na Androida i iPhone'a oraz udawane telefony z próby.
 MOBILE_APPS: Final = ("io.homeassistant.", "io.robbiet.", "proba")
-VERSION: Final = "0.6.0"
+VERSION: Final = "0.6.1"
 
 PANEL_PATH: Final = "/knefel"  # sama lekka strona domofonu, bez pulpitu
 STATIC_PATH: Final = "/knefel_static"

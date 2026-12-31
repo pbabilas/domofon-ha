@@ -33,7 +33,7 @@
     conn: null, client: uid(), online: false, assigned: null, me: null,
     rings: new Map(), alarms: new Map(), call: null, muted: false, pc: null, mic: null, audio: null,
     cam: null, watching: false, open: false, ringer: '', armed: '', waiting: new Map(), toast: '', busy: false, hidden: new Set(),
-    done: new Map(), full: false, accepted: '', armedAt: 0, offAt: 0, haDown: false,
+    done: new Map(), full: true, accepted: '', armedAt: 0, offAt: 0, haDown: false,
   };
   const BACKGROUND = 'radial-gradient(900px 500px at 10% -10%, #22262e 0%, rgba(34, 38, 46, 0) 60%), #121317';
   const views = new Set();
@@ -360,7 +360,8 @@
     #alarms{display:grid;gap:8px}:is(#alarms,#foot,#call,#scene):empty{display:none}
     .alarm{padding:12px 14px;border-radius:14px;border:1px solid rgba(var(--bad),.55);background:rgba(var(--bad),.12);color:var(--bad-ink);font-weight:500}
     #cam{position:relative;flex:1 1 0;min-height:180px;max-height:128cqw;border-radius:18px;overflow:hidden;background:#0b0c0f;border:1px solid var(--line)}
-    #cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#cam.full video{object-fit:contain}
+    /* Pełny kadr na start: ramka ma wtedy proporcje obrazu, bez czarnych pasów. */
+    #cam.full{max-height:calc((100cqw - 36px)*var(--ratio,.75))}#cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#cam.full video{object-fit:contain}
     #cam p{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--mute);font-size:17px}#cam p:empty{display:none}
     .show{position:absolute;inset:0;width:100%;display:grid;place-content:center;justify-items:center;gap:14px;background:none;font-size:18px;font-weight:500}.show .ic{width:64px;height:64px;font-size:32px;border-radius:18px}
     .chip{position:absolute;right:10px;top:10px;background:rgba(12,13,16,.72);border-radius:12px;padding:0 14px;min-height:44px;font-size:15px;font-weight:500}.chip.full{left:10px;right:auto;top:auto;bottom:10px}
@@ -389,7 +390,7 @@
     .p.alone #scene{flex:1;display:grid;margin:0}
     @container ((min-width:860px) or ((min-width:600px) and (max-height:560px))){
       .p{display:grid;gap:14px 20px;padding-inline:22px;grid-template-columns:minmax(0,1.72fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"t t" "v b" "s b"}
-      .top{grid-area:t}#cam{grid-area:v;max-height:none;min-height:0}#scene{grid-area:s;margin:0}.p.alone #scene{grid-area:2/1/-1/-1}
+      .top{grid-area:t}#cam,#cam.full{grid-area:v;max-height:none;min-height:0}#scene{grid-area:s;margin:0}.p.alone #scene{grid-area:2/1/-1/-1}
       h2{font-size:34px}h3{font-size:21px}.s p{font-size:16px}.chip.full{display:none}
       .side{grid-area:b;display:flex;flex-direction:column;gap:12px}#foot{grid-auto-flow:row;grid-auto-columns:auto}.d{min-height:86px}.d b{font-size:19px}.d small{font-size:15px}
       #call,#call.two{margin-top:auto;grid-template-columns:1fr 1fr}.b.wide{display:flex}.b.big{grid-column:1/-1;order:9;min-height:148px;font-size:32px;padding-left:24px;gap:20px}.big .ic{width:76px;height:76px;font-size:40px;border-radius:20px}#call.two .b{grid-column:1/-1}
@@ -497,6 +498,7 @@
         this.video = this.shadowRoot.querySelector('video');
         this.video.muted = true;
         this.video.addEventListener('playing', () => { if (S.cam?.stream) { S.cam.live = true; clearTimeout(S.cam.timer); draw(); } });
+        this.video.addEventListener('resize', () => { if (this.video.videoWidth) this.video.parentElement.style.setProperty('--ratio', this.video.videoHeight / this.video.videoWidth); });
         this.shadowRoot.addEventListener('click', (e) => {
           const b = e.target.closest('button[data-do]');
           if (b && !b.disabled) b.dataset.do === 'menu' ? this.dispatchEvent(new Event('hass-toggle-menu', { bubbles: true, composed: true })) : DO[b.dataset.do](b.dataset.id);
